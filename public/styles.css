@@ -1,0 +1,247 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f1e8;
+  --ink: #1d1a16;
+  --muted: #5e564c;
+  --card: #fffdf9;
+  --line: #e4d9c8;
+  --accent: #9a3412;
+  --accent-ink: #fffaf5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+main {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+}
+
+.hidden { display: none; }
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 18px;
+  font-size: 1.8rem;
+  line-height: 1.25;
+}
+
+.note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary,
+.text {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.text {
+  background: transparent;
+  color: var(--muted);
+}
+
+.die-stage {
+  position: relative;
+  height: 300px;
+  margin: 4px 0 12px;
+  display: grid;
+  place-items: center;
+  perspective: 820px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  border-radius: 24px;
+  outline: none;
+}
+
+.die-stage:focus-visible {
+  box-shadow: 0 0 0 3px rgba(154, 52, 18, 0.28);
+}
+
+.die-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.die-stage.is-locked {
+  cursor: default;
+}
+
+.die-rig {
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-28deg);
+  pointer-events: none;
+}
+
+.die {
+  --side: 108px;
+  --height: 96px;
+  --apothem: 74.3px;
+  --cap: 184px;
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(-8deg);
+  pointer-events: none;
+}
+
+.die-face {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #fff8ef;
+  color: transparent;
+  border: 2px solid #c4b39a;
+  font-size: 1.2rem;
+  font-weight: 800;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.die-face span {
+  display: block;
+  padding: 0 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.die-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.die-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.die-label.is-result {
+  color: var(--accent);
+}
+
+.die-face.side {
+  left: calc(var(--side) / -2);
+  top: calc(var(--height) / -2);
+  width: var(--side);
+  height: var(--height);
+  border-radius: 4px;
+}
+
+.die-face.side[data-face="0"] { transform: rotateY(0deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="1"] { transform: rotateY(72deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="2"] { transform: rotateY(144deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="3"] { transform: rotateY(216deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="4"] { transform: rotateY(288deg) translateZ(var(--apothem)); }
+
+.die-face.cap {
+  left: calc(var(--cap) / -2);
+  top: calc(var(--cap) / -2);
+  width: var(--cap);
+  height: var(--cap);
+  clip-path: polygon(50% 0%, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%);
+  border: 0;
+  background: #f0dcc0;
+  font-size: 1.5rem;
+}
+
+.die-face.cap span {
+  display: block;
+  padding: 0;
+}
+
+.die-face.top {
+  transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
+}
+
+.die-face.bottom {
+  transform: rotateX(-90deg) rotateZ(36deg) translateZ(calc(var(--height) / 2));
+}
+
+.die.is-settled .die-face.is-result {
+  background: #fff1df;
+  border-color: var(--accent);
+}
+
+.die.is-settled .die-face.cap.is-result {
+  background: #f3c9a4;
+}
+
+.dice-actions.hidden {
+  display: none;
+}
+
+.restaurant-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.restaurant-list a {
+  display: block;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.restaurant-list strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
