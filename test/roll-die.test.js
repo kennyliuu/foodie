@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ROLL_CUISINES, buildDodecahedron } from "../lib/roll-die.js";
+import { ROLL_CUISINES, buildBipyramid } from "../lib/roll-die.js";
 
-test("roll page lists twelve split meal types", () => {
-  assert.equal(ROLL_CUISINES.length, 12);
+test("dice page lists fourteen meal types with Japanese split", () => {
+  assert.equal(ROLL_CUISINES.length, 14);
   assert.deepEqual(ROLL_CUISINES, [
     "台式",
     "港式",
     "粵式",
     "麵店",
-    "日式",
+    "居酒屋",
+    "定食",
+    "咖哩",
     "韓式",
     "泰式",
     "越式",
@@ -18,26 +20,23 @@ test("roll page lists twelve split meal types", () => {
     "餐酒館",
     "火鍋",
   ]);
+  assert.equal(ROLL_CUISINES.includes("日式"), false);
 });
 
-test("metal die is a dodecahedron with one face per meal type", () => {
-  const die = buildDodecahedron(100);
-  assert.equal(die.vertices.length, 20);
+test("metal die has one congruent face per meal type", () => {
+  const die = buildBipyramid(ROLL_CUISINES.length / 2, 100);
   assert.equal(die.faces.length, ROLL_CUISINES.length);
-  for (const face of die.faces) {
-    assert.equal(face.vertices.length, 5);
-    const radii = face.vertices.map((vertex) => Math.hypot(vertex.x, vertex.y, vertex.z));
-    for (const radius of radii) assert.ok(Math.abs(radius - 100) < 1e-6);
-    const edge = Math.hypot(
-      face.vertices[0].x - face.vertices[1].x,
-      face.vertices[0].y - face.vertices[1].y,
-      face.vertices[0].z - face.vertices[1].z,
-    );
-    for (let index = 0; index < 5; index += 1) {
-      const next = face.vertices[(index + 1) % 5];
-      const current = face.vertices[index];
-      const length = Math.hypot(current.x - next.x, current.y - next.y, current.z - next.z);
-      assert.ok(Math.abs(length - edge) < 1e-6);
-    }
+  const areas = die.faces.map((face) => {
+    assert.equal(face.vertices.length, 3);
+    const [a, b, c] = face.vertices;
+    const ab = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const bc = Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z);
+    const ca = Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
+    return { ab, bc, ca };
+  });
+  for (const face of areas) {
+    assert.ok(Math.abs(face.ab - areas[0].ab) < 1e-6);
+    assert.ok(Math.abs(face.bc - areas[0].bc) < 1e-6);
+    assert.ok(Math.abs(face.ca - areas[0].ca) < 1e-6);
   }
 });
