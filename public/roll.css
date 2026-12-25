@@ -53,34 +53,43 @@ body {
     0 0 0 12px #4a2a16;
 }
 
-@font-face {
-  font-family: "Rubik Bubbles";
-  src: url("/fonts/rubik-bubbles.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 .title {
   position: fixed;
-  top: calc(58px + env(safe-area-inset-top));
+  top: calc(56px + env(safe-area-inset-top));
   left: 50%;
   z-index: 3;
   margin: 0;
-  width: min(94vw, 520px);
+  width: min(88vw, 380px);
   transform: translateX(-50%);
-  font-family: "Rubik Bubbles", "PingFang TC", sans-serif;
-  font-size: clamp(2.7rem, 12vw, 4.4rem);
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 0.9;
-  text-align: center;
-  white-space: nowrap;
   pointer-events: none;
-  color: #fff;
-  -webkit-text-stroke: 2px #111;
-  paint-order: stroke fill;
-  filter: drop-shadow(3px 4px 0 #111);
+  text-align: center;
+}
+
+.title-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-height: 820px) {
+  .title {
+    top: calc(40px + env(safe-area-inset-top));
+    width: min(78vw, 300px);
+  }
+}
+
+@media (max-height: 820px) and (min-width: 700px) {
+  .title {
+    top: calc(46px + env(safe-area-inset-top));
+    width: min(40vw, 360px);
+  }
+}
+
+@media (max-height: 700px) {
+  .title {
+    top: calc(34px + env(safe-area-inset-top));
+    width: min(72vw, 268px);
+  }
 }
 
 .repo-mark {

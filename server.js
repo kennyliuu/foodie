@@ -13,7 +13,7 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
-  ".ttf": "font/ttf",
+  ".png": "image/png",
   ".txt": "text/plain; charset=utf-8",
 };
 
