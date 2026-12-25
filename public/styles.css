@@ -1,0 +1,116 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f1e8;
+  --ink: #1d1a16;
+  --muted: #5e564c;
+  --card: #fffdf9;
+  --line: #e4d9c8;
+  --accent: #9a3412;
+  --accent-ink: #fffaf5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+main {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+}
+
+.hidden { display: none; }
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 18px;
+  font-size: 1.8rem;
+  line-height: 1.25;
+}
+
+.note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.cuisine-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.cuisine-list button,
+.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.primary {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary,
+.text {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.text {
+  background: transparent;
+  color: var(--muted);
+}
+
+.restaurant-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.restaurant-list a {
+  display: block;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.restaurant-list strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
