@@ -16,9 +16,10 @@ const screens = [
 
 const IDLE_ROTATION = { x: -8, y: -8 };
 const RIG_ROTATION = { x: -24, y: -28 };
-const APOTHEM = 74.3;
-const HALF_HEIGHT = 48;
-const PERSPECTIVE = 820;
+const LIGHT = { x: -0.42, y: -0.74, z: 0.52 };
+let APOTHEM = 88.09;
+let HALF_HEIGHT = 110;
+const PERSPECTIVE = 900;
 
 let cuisine = "";
 let lastLocation = null;
@@ -43,7 +44,7 @@ const faceLabels = faceElements.map((face) => {
   return label;
 });
 
-document.querySelector("#reroll").addEventListener("click", () => rollDice());
+document.querySelector("#reroll").addEventListener("click", showDiceHome);
 document.querySelector("#accept-dice").addEventListener("click", () => startSearch(cuisine));
 document.querySelector("#again").addEventListener("click", showDiceHome);
 document.querySelector("#empty-again").addEventListener("click", showDiceHome);
@@ -105,10 +106,28 @@ function spinForward(current, target, turns) {
   return base + delta;
 }
 
+function readDieMetrics() {
+  const styles = getComputedStyle(die);
+  APOTHEM = Number.parseFloat(styles.getPropertyValue("--apothem")) || APOTHEM;
+  HALF_HEIGHT = (Number.parseFloat(styles.getPropertyValue("--height")) || HALF_HEIGHT * 2) / 2;
+}
+
 function setDieRotation(rotation) {
   dieRotation = rotation;
   die.style.transform = `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`;
+  updateLighting();
   updateLabels();
+}
+
+function updateLighting() {
+  faceElements.forEach((face) => {
+    const normal = toWorld(faceNormal(Number(face.dataset.face)));
+    const diffuse = normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z;
+    const lit = 0.62 + 0.38 * Math.max(0, diffuse);
+    const spec = Math.max(0, diffuse) ** 2;
+    face.style.setProperty("--lit", lit.toFixed(3));
+    face.style.setProperty("--spec", spec.toFixed(3));
+  });
 }
 
 function rotatePoint(point, rotation) {
@@ -313,7 +332,12 @@ function onPointerUp(event) {
   }
 }
 
+readDieMetrics();
 setDieRotation({ ...IDLE_ROTATION });
+window.addEventListener("resize", () => {
+  readDieMetrics();
+  updateLabels();
+});
 
 function startSearch(name) {
   cuisine = name;
