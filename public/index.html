@@ -18,15 +18,18 @@
           role="button"
           aria-label="拖動七面骰，放開後擲出料理"
         >
-          <div class="die" id="die">
-            <div class="die-face side" data-face="0">台式</div>
-            <div class="die-face side" data-face="1">日式</div>
-            <div class="die-face side" data-face="2">西式</div>
-            <div class="die-face side" data-face="3">韓式</div>
-            <div class="die-face side" data-face="4">泰式</div>
-            <div class="die-face cap top" data-face="5"><span>粵式</span></div>
-            <div class="die-face cap bottom" data-face="6"><span>火鍋</span></div>
+          <div class="die-rig">
+            <div class="die" id="die">
+              <div class="die-face side" data-face="0"><span>台式</span></div>
+              <div class="die-face side" data-face="1"><span>日式</span></div>
+              <div class="die-face side" data-face="2"><span>西式</span></div>
+              <div class="die-face side" data-face="3"><span>韓式</span></div>
+              <div class="die-face side" data-face="4"><span>泰式</span></div>
+              <div class="die-face cap top" data-face="5"><span>粵式</span></div>
+              <div class="die-face cap bottom" data-face="6"><span>火鍋</span></div>
+            </div>
           </div>
+          <div class="die-labels" id="die-labels" aria-hidden="true"></div>
         </div>
         <p class="note" id="dice-note">七面各寫一種料理：台式、日式、西式、韓式、泰式、粵式、火鍋。按住骰子拖動，放開後開始轉動。</p>
         <div id="dice-actions" class="dice-actions hidden">

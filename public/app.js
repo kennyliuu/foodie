@@ -14,18 +14,34 @@ const screens = [
   "search-failed",
 ];
 
+const IDLE_ROTATION = { x: -8, y: -8 };
+const RIG_ROTATION = { x: -24, y: -28 };
+const APOTHEM = 74.3;
+const HALF_HEIGHT = 48;
+const PERSPECTIVE = 820;
+
 let cuisine = "";
 let lastLocation = null;
 let rolling = false;
 let settled = false;
-let rollTimer = 0;
-let dieRotation = { x: -32, y: -36 };
+let rollFrame = 0;
+let dieRotation = { ...IDLE_ROTATION };
 let drag = null;
 
 const die = document.querySelector("#die");
 const dieStage = document.querySelector("#die-stage");
 const diceActions = document.querySelector("#dice-actions");
+const labelLayer = document.querySelector("#die-labels");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const faceElements = [...die.querySelectorAll(".die-face")];
+const faceLabels = faceElements.map((face) => {
+  const label = document.createElement("span");
+  label.className = "die-label";
+  label.dataset.face = face.dataset.face;
+  label.textContent = face.textContent.trim();
+  labelLayer.append(label);
+  return label;
+});
 
 document.querySelector("#reroll").addEventListener("click", () => rollDice());
 document.querySelector("#accept-dice").addEventListener("click", () => startSearch(cuisine));
@@ -65,7 +81,7 @@ function showDiceHome() {
   rolling = false;
   settled = false;
   drag = null;
-  window.clearTimeout(rollTimer);
+  window.cancelAnimationFrame(rollFrame);
   die.classList.remove("is-rolling", "is-settled");
   dieStage.classList.remove("is-dragging", "is-locked");
   markResultFace(-1);
@@ -73,14 +89,14 @@ function showDiceHome() {
   document.querySelector("#dice-eyebrow").textContent = "拖動骰子";
   document.querySelector("#dice-result").textContent = "放開就擲";
   document.querySelector("#dice-note").textContent = IDLE_NOTE;
-  setDieRotation({ x: -32, y: -36 }, false);
+  setDieRotation({ ...IDLE_ROTATION });
   show("dice");
 }
 
 function faceRotation(face) {
-  if (face < 5) return { x: -16, y: -face * 72 };
-  if (face === 5) return { x: -78, y: 0 };
-  return { x: 78, y: -36 };
+  if (face < 5) return { x: -8, y: -face * 72 };
+  if (face === 5) return { x: -56, y: -10 };
+  return { x: 76, y: -14 };
 }
 
 function spinForward(current, target, turns) {
@@ -89,15 +105,91 @@ function spinForward(current, target, turns) {
   return base + delta;
 }
 
-function setDieRotation(rotation, animate) {
+function setDieRotation(rotation) {
   dieRotation = rotation;
-  die.classList.toggle("is-rolling", animate);
   die.style.transform = `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`;
+  updateLabels();
+}
+
+function rotatePoint(point, rotation) {
+  const yRad = (rotation.y * Math.PI) / 180;
+  const xRad = (rotation.x * Math.PI) / 180;
+  const cosY = Math.cos(yRad);
+  const sinY = Math.sin(yRad);
+  const cosX = Math.cos(xRad);
+  const sinX = Math.sin(xRad);
+  const x = point.x * cosY + point.z * sinY;
+  const z = -point.x * sinY + point.z * cosY;
+  return {
+    x,
+    y: point.y * cosX - z * sinX,
+    z: point.y * sinX + z * cosX,
+  };
+}
+
+function facePoint(face) {
+  if (face < 5) {
+    const angle = (face * 72 * Math.PI) / 180;
+    return { x: Math.sin(angle) * APOTHEM, y: 0, z: Math.cos(angle) * APOTHEM };
+  }
+  if (face === 5) return { x: 0, y: -HALF_HEIGHT, z: 0 };
+  return { x: 0, y: HALF_HEIGHT, z: 0 };
+}
+
+function faceNormal(face) {
+  if (face < 5) {
+    const angle = (face * 72 * Math.PI) / 180;
+    return { x: Math.sin(angle), y: 0, z: Math.cos(angle) };
+  }
+  if (face === 5) return { x: 0, y: -1, z: 0 };
+  return { x: 0, y: 1, z: 0 };
+}
+
+function toWorld(point) {
+  return rotatePoint(rotatePoint(point, dieRotation), RIG_ROTATION);
+}
+
+function updateLabels() {
+  const stage = dieStage.getBoundingClientRect();
+  const originX = stage.width / 2;
+  const originY = stage.height / 2;
+  const visible = [];
+
+  faceElements.forEach((face, index) => {
+    const id = Number(face.dataset.face);
+    const normal = toWorld(faceNormal(id));
+    const center = toWorld(facePoint(id));
+    const scale = PERSPECTIVE / (PERSPECTIVE - center.z);
+    const rect = face.getBoundingClientRect();
+    visible.push({
+      index,
+      facing: normal.z,
+      roomy: rect.width >= 52 && rect.height >= 28,
+      x: originX + center.x * scale,
+      y: originY + center.y * scale,
+    });
+  });
+
+  visible.sort((a, b) => b.facing - a.facing);
+  const placed = [];
+  for (const item of visible) {
+    const label = faceLabels[item.index];
+    const crowded = placed.some((other) => Math.hypot(other.x - item.x, other.y - item.y) < 34);
+    const show = item.facing > 0.22 && item.roomy && !crowded;
+    label.hidden = !show;
+    if (!show) continue;
+    label.style.left = `${item.x}px`;
+    label.style.top = `${item.y}px`;
+    placed.push(item);
+  }
 }
 
 function markResultFace(face) {
-  for (const element of die.querySelectorAll(".die-face")) {
+  for (const element of faceElements) {
     element.classList.toggle("is-result", Number(element.dataset.face) === face);
+  }
+  for (const label of faceLabels) {
+    label.classList.toggle("is-result", Number(label.dataset.face) === face);
   }
 }
 
@@ -122,7 +214,7 @@ function rollDice() {
   rolling = true;
   settled = false;
   drag = null;
-  window.clearTimeout(rollTimer);
+  window.cancelAnimationFrame(rollFrame);
   show("dice");
   die.classList.remove("is-settled");
   dieStage.classList.remove("is-dragging");
@@ -142,20 +234,29 @@ function rollDice() {
       }
     : target;
 
-  if (animate) {
-    setDieRotation(
-      {
-        x: dieRotation.x + 28,
-        y: dieRotation.y + 36,
-      },
-      false,
-    );
-    requestAnimationFrame(() => setDieRotation(next, true));
-    rollTimer = window.setTimeout(() => finishRoll(face), 1750);
-  } else {
-    setDieRotation(next, false);
+  if (!animate) {
+    setDieRotation(next);
     finishRoll(face);
+    return;
   }
+
+  const from = { ...dieRotation };
+  const started = performance.now();
+  const duration = 1750;
+  const step = (now) => {
+    const t = Math.min(1, (now - started) / duration);
+    const eased = 1 - (1 - t) ** 3;
+    setDieRotation({
+      x: from.x + (next.x - from.x) * eased,
+      y: from.y + (next.y - from.y) * eased,
+    });
+    if (t < 1) {
+      rollFrame = requestAnimationFrame(step);
+      return;
+    }
+    finishRoll(face);
+  };
+  rollFrame = requestAnimationFrame(step);
 }
 
 function onPointerDown(event) {
@@ -185,13 +286,10 @@ function onPointerMove(event) {
   drag.x = event.clientX;
   drag.y = event.clientY;
   drag.moved += Math.hypot(dx, dy);
-  setDieRotation(
-    {
-      x: dieRotation.x - dy * 0.55,
-      y: dieRotation.y + dx * 0.55,
-    },
-    false,
-  );
+  setDieRotation({
+    x: dieRotation.x - dy * 0.55,
+    y: dieRotation.y + dx * 0.55,
+  });
 }
 
 function onPointerUp(event) {
@@ -211,9 +309,11 @@ function onPointerUp(event) {
     document.querySelector("#dice-eyebrow").textContent = "擲骰結果";
     document.querySelector("#dice-result").textContent = cuisine;
     document.querySelector("#dice-note").textContent = SETTLED_NOTE;
-    setDieRotation(faceRotation(face), false);
+    setDieRotation(faceRotation(face));
   }
 }
+
+setDieRotation({ ...IDLE_ROTATION });
 
 function startSearch(name) {
   cuisine = name;

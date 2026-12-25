@@ -78,6 +78,7 @@ button {
 }
 
 .die-stage {
+  position: relative;
   height: 300px;
   margin: 4px 0 12px;
   display: grid;
@@ -103,21 +104,23 @@ button {
   cursor: default;
 }
 
+.die-rig {
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-28deg);
+  pointer-events: none;
+}
+
 .die {
   --side: 108px;
-  --height: 92px;
+  --height: 96px;
   --apothem: 74.3px;
   --cap: 184px;
   position: relative;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-32deg) rotateY(-36deg);
+  transform: rotateX(-8deg) rotateY(-8deg);
   pointer-events: none;
-}
-
-.die.is-rolling {
-  transition: transform 1.7s cubic-bezier(0.12, 0.7, 0.16, 1);
 }
 
 .die-face {
@@ -125,12 +128,41 @@ button {
   display: grid;
   place-items: center;
   background: #fff8ef;
-  color: var(--ink);
+  color: transparent;
   border: 2px solid #c4b39a;
-  font-size: 1.45rem;
+  font-size: 1.2rem;
   font-weight: 800;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+.die-face span {
+  display: block;
+  padding: 0 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.die-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.die-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.die-label.is-result {
+  color: var(--accent);
 }
 
 .die-face.side {
@@ -159,8 +191,8 @@ button {
 }
 
 .die-face.cap span {
-  display: grid;
-  place-items: center;
+  display: block;
+  padding: 0;
 }
 
 .die-face.top {
@@ -173,7 +205,6 @@ button {
 
 .die.is-settled .die-face.is-result {
   background: #fff1df;
-  color: var(--accent);
   border-color: var(--accent);
 }
 
@@ -183,12 +214,6 @@ button {
 
 .dice-actions.hidden {
   display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .die.is-rolling {
-    transition: none;
-  }
 }
 
 .restaurant-list {
