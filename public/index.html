@@ -8,20 +8,31 @@
   </head>
   <body>
     <main>
-      <section id="choose" class="screen">
-        <p class="eyebrow">出門選一餐</p>
-        <h1>選一種料理，或擲骰</h1>
-        <div id="cuisine-list" class="cuisine-list"></div>
-        <button id="roll" class="primary" type="button">擲骰</button>
-      </section>
-
-      <section id="dice" class="screen hidden">
-        <p class="eyebrow">擲骰結果</p>
-        <h1 id="dice-result">擲骰中</h1>
-        <p class="note">七面各對應一種料理，可以重骰。</p>
-        <button id="accept-dice" class="primary" type="button">就吃這個</button>
-        <button id="reroll" class="secondary" type="button">重骰</button>
-        <button id="back-from-dice" class="text" type="button">回選料理</button>
+      <section id="dice" class="screen">
+        <p class="eyebrow" id="dice-eyebrow">拖動骰子</p>
+        <h1 id="dice-result">放開就擲</h1>
+        <div
+          class="die-stage"
+          id="die-stage"
+          tabindex="0"
+          role="button"
+          aria-label="拖動七面骰，放開後擲出料理"
+        >
+          <div class="die" id="die">
+            <div class="die-face side" data-face="0">台式</div>
+            <div class="die-face side" data-face="1">日式</div>
+            <div class="die-face side" data-face="2">西式</div>
+            <div class="die-face side" data-face="3">韓式</div>
+            <div class="die-face side" data-face="4">泰式</div>
+            <div class="die-face cap top" data-face="5"><span>粵式</span></div>
+            <div class="die-face cap bottom" data-face="6"><span>火鍋</span></div>
+          </div>
+        </div>
+        <p class="note" id="dice-note">七面各寫一種料理：台式、日式、西式、韓式、泰式、粵式、火鍋。按住骰子拖動，放開後開始轉動。</p>
+        <div id="dice-actions" class="dice-actions hidden">
+          <button id="accept-dice" class="primary" type="button">就吃這個</button>
+          <button id="reroll" class="secondary" type="button">重骰</button>
+        </div>
       </section>
 
       <section id="locating" class="screen hidden">
@@ -35,41 +46,41 @@
         <h1 id="results-title">附近餐廳</h1>
         <p class="note">星等與評論數來自 Google 地圖。</p>
         <ol id="restaurant-list" class="restaurant-list"></ol>
-        <button id="again" class="secondary" type="button">換一種料理</button>
+        <button id="again" class="secondary" type="button">再擲一次</button>
       </section>
 
       <section id="empty" class="screen hidden">
         <p class="eyebrow" id="empty-cuisine"></p>
         <h1>沒有找到</h1>
         <p class="note">2 公里內，沒有現在營業中、而且評論數至少 20 則的店。不會擴大範圍，也不會補進評論較少的店。</p>
-        <button id="empty-again" class="primary" type="button">換一種料理</button>
+        <button id="empty-again" class="primary" type="button">再擲一次</button>
       </section>
 
       <section id="denied" class="screen hidden">
         <h1>需要定位</h1>
         <p class="note">沒有位置就無法找附近餐廳。</p>
         <button id="retry-denied" class="primary" type="button">再試一次</button>
-        <button id="denied-back" class="text" type="button">回選料理</button>
+        <button id="denied-back" class="text" type="button">回骰子</button>
       </section>
 
       <section id="failed" class="screen hidden">
         <h1>這次沒取得位置</h1>
         <p class="note">定位失敗或逾時。沒有位置就無法找附近餐廳。</p>
         <button id="retry-failed" class="primary" type="button">再試一次</button>
-        <button id="failed-back" class="text" type="button">回選料理</button>
+        <button id="failed-back" class="text" type="button">回骰子</button>
       </section>
 
       <section id="need-key" class="screen hidden">
         <h1>需要 Google Places API 金鑰</h1>
-        <p class="note">網站已經可以選料理與定位，但搜尋附近餐廳需要伺服器上的 Google Places API 金鑰。這個畫面不會請你在這裡貼上金鑰。</p>
-        <button id="key-again" class="primary" type="button">換一種料理</button>
+        <p class="note">網站已經可以擲骰與定位，但搜尋附近餐廳需要伺服器上的 Google Places API 金鑰。這個畫面不會請你在這裡貼上金鑰。</p>
+        <button id="key-again" class="primary" type="button">再擲一次</button>
       </section>
 
       <section id="search-failed" class="screen hidden">
         <h1>這次沒辦法搜尋</h1>
         <p class="note" id="search-failed-note">請再試一次。</p>
         <button id="retry-search" class="primary" type="button">再試一次</button>
-        <button id="search-back" class="text" type="button">回選料理</button>
+        <button id="search-back" class="text" type="button">回骰子</button>
       </section>
     </main>
     <script type="module" src="/app.js"></script>

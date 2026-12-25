@@ -1,7 +1,9 @@
 const CUISINES = ["台式", "日式", "西式", "韓式", "泰式", "粵式", "火鍋"];
+const DRAG_THRESHOLD = 28;
+const IDLE_NOTE = "七面各寫一種料理：台式、日式、西式、韓式、泰式、粵式、火鍋。按住骰子拖動，放開後開始轉動。";
+const SETTLED_NOTE = "停下來朝向你的那一面就是這次的結果。可以就吃這個，或重骰。";
 
 const screens = [
-  "choose",
   "dice",
   "locating",
   "results",
@@ -14,31 +16,41 @@ const screens = [
 
 let cuisine = "";
 let lastLocation = null;
+let rolling = false;
+let settled = false;
+let rollTimer = 0;
+let dieRotation = { x: -32, y: -36 };
+let drag = null;
 
-const cuisineList = document.querySelector("#cuisine-list");
-for (const name of CUISINES) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = name;
-  button.addEventListener("click", () => startSearch(name));
-  cuisineList.append(button);
-}
+const die = document.querySelector("#die");
+const dieStage = document.querySelector("#die-stage");
+const diceActions = document.querySelector("#dice-actions");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-document.querySelector("#roll").addEventListener("click", () => rollDice());
 document.querySelector("#reroll").addEventListener("click", () => rollDice());
 document.querySelector("#accept-dice").addEventListener("click", () => startSearch(cuisine));
-document.querySelector("#back-from-dice").addEventListener("click", showChoose);
-document.querySelector("#again").addEventListener("click", showChoose);
-document.querySelector("#empty-again").addEventListener("click", showChoose);
-document.querySelector("#key-again").addEventListener("click", showChoose);
-document.querySelector("#denied-back").addEventListener("click", showChoose);
-document.querySelector("#failed-back").addEventListener("click", showChoose);
-document.querySelector("#search-back").addEventListener("click", showChoose);
+document.querySelector("#again").addEventListener("click", showDiceHome);
+document.querySelector("#empty-again").addEventListener("click", showDiceHome);
+document.querySelector("#key-again").addEventListener("click", showDiceHome);
+document.querySelector("#denied-back").addEventListener("click", showDiceHome);
+document.querySelector("#failed-back").addEventListener("click", showDiceHome);
+document.querySelector("#search-back").addEventListener("click", showDiceHome);
 document.querySelector("#retry-denied").addEventListener("click", () => locateAndSearch());
 document.querySelector("#retry-failed").addEventListener("click", () => locateAndSearch());
 document.querySelector("#retry-search").addEventListener("click", () => {
   if (lastLocation) search(lastLocation);
   else locateAndSearch();
+});
+
+dieStage.addEventListener("pointerdown", onPointerDown);
+dieStage.addEventListener("pointermove", onPointerMove);
+dieStage.addEventListener("pointerup", onPointerUp);
+dieStage.addEventListener("pointercancel", onPointerUp);
+dieStage.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    if (!rolling) rollDice();
+  }
 });
 
 function show(id) {
@@ -47,17 +59,160 @@ function show(id) {
   }
 }
 
-function showChoose() {
+function showDiceHome() {
   cuisine = "";
   lastLocation = null;
-  show("choose");
+  rolling = false;
+  settled = false;
+  drag = null;
+  window.clearTimeout(rollTimer);
+  die.classList.remove("is-rolling", "is-settled");
+  dieStage.classList.remove("is-dragging", "is-locked");
+  markResultFace(-1);
+  diceActions.classList.add("hidden");
+  document.querySelector("#dice-eyebrow").textContent = "拖動骰子";
+  document.querySelector("#dice-result").textContent = "放開就擲";
+  document.querySelector("#dice-note").textContent = IDLE_NOTE;
+  setDieRotation({ x: -32, y: -36 }, false);
+  show("dice");
+}
+
+function faceRotation(face) {
+  if (face < 5) return { x: -16, y: -face * 72 };
+  if (face === 5) return { x: -78, y: 0 };
+  return { x: 78, y: -36 };
+}
+
+function spinForward(current, target, turns) {
+  const base = current + turns * 360;
+  const delta = ((target - base) % 360 + 360) % 360;
+  return base + delta;
+}
+
+function setDieRotation(rotation, animate) {
+  dieRotation = rotation;
+  die.classList.toggle("is-rolling", animate);
+  die.style.transform = `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`;
+}
+
+function markResultFace(face) {
+  for (const element of die.querySelectorAll(".die-face")) {
+    element.classList.toggle("is-result", Number(element.dataset.face) === face);
+  }
+}
+
+function finishRoll(face) {
+  rolling = false;
+  settled = true;
+  die.classList.remove("is-rolling");
+  die.classList.add("is-settled");
+  dieStage.classList.remove("is-locked");
+  markResultFace(face);
+  document.querySelector("#dice-eyebrow").textContent = "擲骰結果";
+  document.querySelector("#dice-result").textContent = cuisine;
+  document.querySelector("#dice-note").textContent = SETTLED_NOTE;
+  diceActions.classList.remove("hidden");
 }
 
 function rollDice() {
-  const next = CUISINES[Math.floor(Math.random() * CUISINES.length)];
-  cuisine = next;
-  document.querySelector("#dice-result").textContent = next;
+  if (rolling) return;
+
+  const face = Math.floor(Math.random() * CUISINES.length);
+  cuisine = CUISINES[face];
+  rolling = true;
+  settled = false;
+  drag = null;
+  window.clearTimeout(rollTimer);
   show("dice");
+  die.classList.remove("is-settled");
+  dieStage.classList.remove("is-dragging");
+  dieStage.classList.add("is-locked");
+  markResultFace(-1);
+  diceActions.classList.add("hidden");
+  document.querySelector("#dice-eyebrow").textContent = "擲骰中";
+  document.querySelector("#dice-result").textContent = "骰子轉動中";
+  document.querySelector("#dice-note").textContent = "骰子正在轉動，停下後會顯示這次的料理。";
+
+  const target = faceRotation(face);
+  const animate = !reduceMotion.matches;
+  const next = animate
+    ? {
+        x: spinForward(dieRotation.x, target.x, 2),
+        y: spinForward(dieRotation.y, target.y, 3),
+      }
+    : target;
+
+  if (animate) {
+    setDieRotation(
+      {
+        x: dieRotation.x + 28,
+        y: dieRotation.y + 36,
+      },
+      false,
+    );
+    requestAnimationFrame(() => setDieRotation(next, true));
+    rollTimer = window.setTimeout(() => finishRoll(face), 1750);
+  } else {
+    setDieRotation(next, false);
+    finishRoll(face);
+  }
+}
+
+function onPointerDown(event) {
+  if (rolling || event.button) return;
+  dieStage.setPointerCapture(event.pointerId);
+  drag = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    moved: 0,
+  };
+  die.classList.remove("is-rolling", "is-settled");
+  dieStage.classList.add("is-dragging");
+  markResultFace(-1);
+  if (settled) {
+    diceActions.classList.add("hidden");
+    document.querySelector("#dice-eyebrow").textContent = "拖動骰子";
+    document.querySelector("#dice-result").textContent = "放開就擲";
+    document.querySelector("#dice-note").textContent = IDLE_NOTE;
+  }
+}
+
+function onPointerMove(event) {
+  if (!drag || event.pointerId !== drag.id || rolling) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  drag.moved += Math.hypot(dx, dy);
+  setDieRotation(
+    {
+      x: dieRotation.x - dy * 0.55,
+      y: dieRotation.y + dx * 0.55,
+    },
+    false,
+  );
+}
+
+function onPointerUp(event) {
+  if (!drag || event.pointerId !== drag.id) return;
+  const moved = drag.moved;
+  drag = null;
+  dieStage.classList.remove("is-dragging");
+  if (moved >= DRAG_THRESHOLD) {
+    rollDice();
+    return;
+  }
+  if (settled) {
+    const face = CUISINES.indexOf(cuisine);
+    die.classList.add("is-settled");
+    markResultFace(face);
+    diceActions.classList.remove("hidden");
+    document.querySelector("#dice-eyebrow").textContent = "擲骰結果";
+    document.querySelector("#dice-result").textContent = cuisine;
+    document.querySelector("#dice-note").textContent = SETTLED_NOTE;
+    setDieRotation(faceRotation(face), false);
+  }
 }
 
 function startSearch(name) {

@@ -46,13 +46,6 @@ h1 {
   line-height: 1.5;
 }
 
-.cuisine-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
 button {
   min-height: 48px;
   border: 0;
@@ -61,7 +54,6 @@ button {
   font-weight: 700;
 }
 
-.cuisine-list button,
 .secondary {
   background: var(--card);
   color: var(--ink);
@@ -83,6 +75,120 @@ button {
 .text {
   background: transparent;
   color: var(--muted);
+}
+
+.die-stage {
+  height: 300px;
+  margin: 4px 0 12px;
+  display: grid;
+  place-items: center;
+  perspective: 820px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  border-radius: 24px;
+  outline: none;
+}
+
+.die-stage:focus-visible {
+  box-shadow: 0 0 0 3px rgba(154, 52, 18, 0.28);
+}
+
+.die-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.die-stage.is-locked {
+  cursor: default;
+}
+
+.die {
+  --side: 108px;
+  --height: 92px;
+  --apothem: 74.3px;
+  --cap: 184px;
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-32deg) rotateY(-36deg);
+  pointer-events: none;
+}
+
+.die.is-rolling {
+  transition: transform 1.7s cubic-bezier(0.12, 0.7, 0.16, 1);
+}
+
+.die-face {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #fff8ef;
+  color: var(--ink);
+  border: 2px solid #c4b39a;
+  font-size: 1.45rem;
+  font-weight: 800;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.die-face.side {
+  left: calc(var(--side) / -2);
+  top: calc(var(--height) / -2);
+  width: var(--side);
+  height: var(--height);
+  border-radius: 4px;
+}
+
+.die-face.side[data-face="0"] { transform: rotateY(0deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="1"] { transform: rotateY(72deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="2"] { transform: rotateY(144deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="3"] { transform: rotateY(216deg) translateZ(var(--apothem)); }
+.die-face.side[data-face="4"] { transform: rotateY(288deg) translateZ(var(--apothem)); }
+
+.die-face.cap {
+  left: calc(var(--cap) / -2);
+  top: calc(var(--cap) / -2);
+  width: var(--cap);
+  height: var(--cap);
+  clip-path: polygon(50% 0%, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%);
+  border: 0;
+  background: #f0dcc0;
+  font-size: 1.5rem;
+}
+
+.die-face.cap span {
+  display: grid;
+  place-items: center;
+}
+
+.die-face.top {
+  transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
+}
+
+.die-face.bottom {
+  transform: rotateX(-90deg) rotateZ(36deg) translateZ(calc(var(--height) / 2));
+}
+
+.die.is-settled .die-face.is-result {
+  background: #fff1df;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.die.is-settled .die-face.cap.is-result {
+  background: #f3c9a4;
+}
+
+.dice-actions.hidden {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die.is-rolling {
+    transition: none;
+  }
 }
 
 .restaurant-list {
