@@ -26,14 +26,22 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 const hits = new Map();
 
 function send(res, status, body, headers = {}) {
-  const payload = typeof body === "string" ? body : JSON.stringify(body);
+  const payload = typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  const fallbackType =
+    typeof body === "string"
+      ? "text/plain; charset=utf-8"
+      : Buffer.isBuffer(body)
+        ? "application/octet-stream"
+        : "application/json; charset=utf-8";
   res.writeHead(status, {
-    "Content-Type": typeof body === "string" ? "text/plain; charset=utf-8" : "application/json; charset=utf-8",
+    "Content-Type": fallbackType,
     "Cache-Control": "no-store",
     ...headers,
   });
@@ -141,8 +149,10 @@ async function serveStatic(req, res) {
   }
   try {
     const body = await readFile(filePath);
-    send(res, 200, body.toString("utf8"), {
-      "Content-Type": MIME[extname(filePath)] || "application/octet-stream",
+    const type = MIME[extname(filePath)] || "application/octet-stream";
+    const text = type.startsWith("text/") || type.includes("javascript") || type.includes("json") || type.includes("svg");
+    send(res, 200, text ? body.toString("utf8") : body, {
+      "Content-Type": type,
     });
   } catch {
     send(res, 404, "Not found");

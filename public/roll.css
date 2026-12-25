@@ -53,23 +53,34 @@ body {
     0 0 0 12px #4a2a16;
 }
 
+@font-face {
+  font-family: "Rubik Bubbles";
+  src: url("/fonts/rubik-bubbles.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .title {
   position: fixed;
-  top: calc(22px + env(safe-area-inset-top));
+  top: calc(58px + env(safe-area-inset-top));
   left: 50%;
   z-index: 3;
   margin: 0;
+  width: min(94vw, 520px);
   transform: translateX(-50%);
-  font-size: clamp(1.85rem, 7.2vw, 2.7rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  font-family: "Rubik Bubbles", "PingFang TC", sans-serif;
+  font-size: clamp(2.7rem, 12vw, 4.4rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+  text-align: center;
+  white-space: nowrap;
   pointer-events: none;
-  background: linear-gradient(180deg, #fff6c2 0%, #ffd166 24%, #ff9f1c 52%, #f4511e 78%, #b71c1c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(70, 16, 0, 0.45)) drop-shadow(0 8px 16px rgba(180, 40, 0, 0.28));
+  color: #fff;
+  -webkit-text-stroke: 2px #111;
+  paint-order: stroke fill;
+  filter: drop-shadow(3px 4px 0 #111);
 }
 
 .repo-mark {
