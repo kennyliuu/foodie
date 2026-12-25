@@ -1,19 +1,19 @@
-import { ROLL_CUISINES, buildDodecahedron, localPentagon } from "/lib/roll-die.js";
+import { ROLL_CUISINES, buildBipyramid } from "/lib/roll-die.js";
 
 const DRAG_THRESHOLD = 28;
 const SHAKE_DELTA = 16;
 const SHAKE_COOLDOWN_MS = 1400;
-const IDLE_ROTATION = { x: -16, y: -24, z: 8 };
-const RIG_ROTATION = { x: -22, y: -28, z: 0 };
+const IDLE_ROTATION = { x: -18, y: -22, z: 0 };
+const RIG_ROTATION = { x: -16, y: -24, z: 0 };
 const LIGHT = { x: -0.42, y: -0.74, z: 0.52 };
 const PERSPECTIVE = 900;
+const DIE_SIDES = ROLL_CUISINES.length / 2;
 
-let circumradius = 108;
+let radius = 112;
 let cuisine = "";
 let rolling = false;
 let settled = false;
 let rollFrame = 0;
-let sparkFrame = 0;
 let dieRotation = { ...IDLE_ROTATION };
 let drag = null;
 let motionListening = false;
@@ -21,17 +21,15 @@ let motionBlocked = false;
 let lastMotion = null;
 let lastShakeAt = 0;
 let settleRotations = [];
-let geometry = buildDodecahedron(circumradius);
-let sparks = [];
-let sparkRunning = false;
+let geometry = buildBipyramid(DIE_SIDES, radius);
+let stageWidth = 0;
+let stageHeight = 0;
 
 const die = document.querySelector("#die");
 const dieRig = document.querySelector("#die-rig");
 const dieStage = document.querySelector("#die-stage");
 const labelLayer = document.querySelector("#die-labels");
 const live = document.querySelector("#live");
-const canvas = document.querySelector("#sparks");
-const context = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const faceElements = ROLL_CUISINES.map((name, index) => {
@@ -77,12 +75,10 @@ function spinForward(current, target, turns) {
 }
 
 function readDieMetrics() {
-  circumradius = window.innerHeight < 740 || window.innerWidth < 380 ? 92 : 108;
-  geometry = buildDodecahedron(circumradius);
-}
-
-function add(a, b) {
-  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+  radius = window.innerHeight < 740 || window.innerWidth < 380 ? 96 : 112;
+  geometry = buildBipyramid(DIE_SIDES, radius);
+  stageWidth = dieStage.clientWidth;
+  stageHeight = dieStage.clientHeight;
 }
 
 function sub(a, b) {
@@ -112,21 +108,24 @@ function norm(a) {
 
 function faceBasis(faceIndex) {
   const face = geometry.faces[faceIndex];
-  const local = localPentagon(face.radius);
-  const world = face.vertices;
-  let yAxis = scale(norm(sub(world[0], face.center)), -1);
+  let yAxis = scale(norm(sub(face.vertices[0], face.center)), -1);
   let xAxis = norm(cross(yAxis, face.normal));
-  const mapped = add(face.center, add(scale(xAxis, local[1].x), scale(yAxis, local[1].y)));
-  if (Math.hypot(mapped.x - world[1].x, mapped.y - world[1].y, mapped.z - world[1].z) > 0.8) {
-    xAxis = scale(xAxis, -1);
-  }
-  return {
-    xAxis,
-    yAxis,
-    zAxis: face.normal,
-    center: face.center,
-    local,
+  const localOf = (vertex) => {
+    const offset = sub(vertex, face.center);
+    return { x: dot(offset, xAxis), y: dot(offset, yAxis) };
   };
+  let local = face.vertices.map(localOf);
+  const second = face.vertices[1];
+  const mapped = {
+    x: face.center.x + xAxis.x * local[1].x + yAxis.x * local[1].y,
+    y: face.center.y + xAxis.y * local[1].x + yAxis.y * local[1].y,
+    z: face.center.z + xAxis.z * local[1].x + yAxis.z * local[1].y,
+  };
+  if (Math.hypot(mapped.x - second.x, mapped.y - second.y, mapped.z - second.z) > 0.8) {
+    xAxis = scale(xAxis, -1);
+    local = face.vertices.map(localOf);
+  }
+  return { xAxis, yAxis, zAxis: face.normal, center: face.center, local };
 }
 
 function orientFaces() {
@@ -154,14 +153,14 @@ function orientFaces() {
 function computeSettleRotations() {
   settleRotations = geometry.faces.map((face) => {
     let best = { x: 0, y: 0, z: -Infinity };
-    for (let x = -180; x <= 180; x += 4) {
-      for (let y = -180; y <= 180; y += 4) {
+    for (let x = -180; x <= 180; x += 6) {
+      for (let y = -180; y <= 180; y += 6) {
         const world = rotatePoint(rotatePoint(face.normal, { x, y, z: 0 }), RIG_ROTATION);
         if (world.z > best.z) best = { x, y, z: world.z };
       }
     }
-    for (let x = best.x - 4; x <= best.x + 4; x += 0.5) {
-      for (let y = best.y - 4; y <= best.y + 4; y += 0.5) {
+    for (let x = best.x - 6; x <= best.x + 6; x += 1) {
+      for (let y = best.y - 6; y <= best.y + 6; y += 1) {
         const world = rotatePoint(rotatePoint(face.normal, { x, y, z: 0 }), RIG_ROTATION);
         if (world.z > best.z) best = { x, y, z: world.z };
       }
@@ -181,10 +180,7 @@ function updateLighting() {
   faceElements.forEach((face) => {
     const normal = toWorld(geometry.faces[Number(face.dataset.face)].normal);
     const diffuse = normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z;
-    const lit = 0.62 + 0.38 * Math.max(0, diffuse);
-    const spec = Math.max(0, diffuse) ** 2;
-    face.style.setProperty("--lit", lit.toFixed(3));
-    face.style.setProperty("--spec", spec.toFixed(3));
+    face.style.setProperty("--lit", (0.62 + 0.38 * Math.max(0, diffuse)).toFixed(3));
   });
 }
 
@@ -214,32 +210,20 @@ function toWorld(point) {
 }
 
 function updateLabels() {
-  const stage = dieStage.getBoundingClientRect();
-  const originX = stage.width / 2;
-  const originY = stage.height / 2;
+  const originX = stageWidth / 2;
+  const originY = stageHeight / 2;
   const visible = [];
 
   faceElements.forEach((face, index) => {
     const shape = geometry.faces[index];
     const normal = toWorld(shape.normal);
     const center = toWorld(shape.center);
-    const scale = PERSPECTIVE / (PERSPECTIVE - center.z);
-    const rect = face.getBoundingClientRect();
-    const x = originX + center.x * scale;
-    const y = originY + center.y * scale;
-    const pageX = stage.left + x;
-    const pageY = stage.top + y;
+    const depth = PERSPECTIVE / (PERSPECTIVE - center.z);
     visible.push({
       index,
       facing: normal.z,
-      roomy: rect.width >= 42 && rect.height >= 28,
-      onFace:
-        pageX >= rect.left - 4 &&
-        pageX <= rect.right + 4 &&
-        pageY >= rect.top - 4 &&
-        pageY <= rect.bottom + 4,
-      x,
-      y,
+      x: originX + center.x * depth,
+      y: originY + center.y * depth,
     });
   });
 
@@ -247,12 +231,11 @@ function updateLabels() {
   const placed = [];
   for (const item of visible) {
     const label = faceLabels[item.index];
-    const crowded = placed.some((other) => Math.hypot(other.x - item.x, other.y - item.y) < 34);
-    const showLabel = item.facing > 0.16 && item.roomy && item.onFace && !crowded;
+    const crowded = placed.some((other) => Math.hypot(other.x - item.x, other.y - item.y) < 28);
+    const showLabel = item.facing > 0.22 && !crowded;
     label.hidden = !showLabel;
     if (!showLabel) continue;
-    label.style.left = `${item.x}px`;
-    label.style.top = `${item.y}px`;
+    label.style.transform = `translate(${item.x}px, ${item.y}px) translate(-50%, -50%)`;
     placed.push(item);
   }
 }
@@ -266,95 +249,15 @@ function markResultFace(face) {
   }
 }
 
-function dieScreenPoint() {
-  const rect = dieStage.getBoundingClientRect();
-  return { x: rect.width / 2, y: rect.height / 2 };
-}
-
-function resizeCanvas() {
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.floor(window.innerWidth * ratio);
-  canvas.height = Math.floor(window.innerHeight * ratio);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-}
-
-function burstSparks(count, power) {
-  if (reduceMotion.matches) return;
-  const origin = dieScreenPoint();
-  for (let i = 0; i < count; i += 1) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = power * (0.35 + Math.random());
-    sparks.push({
-      x: origin.x + (Math.random() - 0.5) * 36,
-      y: origin.y + (Math.random() - 0.5) * 28,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - power * 0.35,
-      life: 1,
-      decay: 0.012 + Math.random() * 0.02,
-      size: 1.1 + Math.random() * 2.2,
-      spin: (Math.random() - 0.5) * 0.4,
-      tone: Math.random() > 0.55 ? "gold" : "silver",
-    });
-  }
-  startSparks();
-}
-
-function startSparks() {
-  if (sparkRunning || reduceMotion.matches) return;
-  sparkRunning = true;
-  let last = performance.now();
-  const step = (now) => {
-    const dt = Math.min(32, now - last) / 16.67;
-    last = now;
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    const floor = window.innerHeight * 0.78;
-    sparks = sparks.filter((spark) => spark.life > 0);
-    for (const spark of sparks) {
-      spark.vy += 0.42 * dt;
-      spark.vx *= 0.992;
-      spark.x += spark.vx * dt;
-      spark.y += spark.vy * dt;
-      spark.life -= spark.decay * dt;
-      if (spark.y > floor && spark.vy > 0) {
-        spark.y = floor;
-        spark.vy *= -0.38;
-        spark.vx *= 0.72;
-        spark.life -= 0.08;
-      }
-      const alpha = Math.max(0, spark.life);
-      context.save();
-      context.translate(spark.x, spark.y);
-      context.rotate(spark.spin * (1 - spark.life) * 8);
-      context.globalCompositeOperation = "lighter";
-      context.fillStyle =
-        spark.tone === "gold"
-          ? `rgba(255, 214, 140, ${alpha})`
-          : `rgba(236, 242, 248, ${alpha})`;
-      context.shadowColor = spark.tone === "gold" ? "rgba(255, 196, 90, 0.9)" : "rgba(220, 230, 240, 0.9)";
-      context.shadowBlur = 8;
-      context.fillRect(-spark.size, -spark.size * 0.35, spark.size * 2.4, spark.size * 0.7);
-      context.restore();
-    }
-    if (sparks.length) {
-      sparkFrame = requestAnimationFrame(step);
-      return;
-    }
-    sparkRunning = false;
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  };
-  sparkFrame = requestAnimationFrame(step);
-}
-
 function finishRoll(face) {
   rolling = false;
   settled = true;
   die.classList.remove("is-rolling");
   die.classList.add("is-settled");
   dieStage.classList.remove("is-locked");
-  dieRig.style.transform = "rotateX(-22deg) rotateY(-28deg)";
+  dieRig.style.transform = "rotateX(-16deg) rotateY(-24deg)";
   markResultFace(face);
   live.textContent = cuisine;
-  burstSparks(18, 4.2);
 }
 
 function rollDice() {
@@ -372,15 +275,14 @@ function rollDice() {
   dieStage.classList.add("is-locked");
   markResultFace(-1);
   live.textContent = "";
-  burstSparks(42, 7.5);
 
   const target = faceRotation(face);
   const animate = !reduceMotion.matches;
   const next = animate
     ? {
         x: spinForward(dieRotation.x, target.x, 2),
-        y: spinForward(dieRotation.y, target.y, 3),
-        z: spinForward(dieRotation.z, target.z, 2),
+        y: spinForward(dieRotation.y, target.y, 2),
+        z: 0,
       }
     : target;
 
@@ -392,22 +294,15 @@ function rollDice() {
 
   const from = { ...dieRotation };
   const started = performance.now();
-  const duration = 1750;
-  let lastSpark = 0;
+  const duration = 1200;
   const step = (now) => {
     const t = Math.min(1, (now - started) / duration);
     const eased = 1 - (1 - t) ** 3;
-    const hop = Math.sin(t * Math.PI * 3) * (1 - t) * 26;
-    dieRig.style.transform = `rotateX(-22deg) rotateY(-28deg) translateY(${-hop}px)`;
     setDieRotation({
       x: from.x + (next.x - from.x) * eased,
       y: from.y + (next.y - from.y) * eased,
-      z: from.z + (next.z - from.z) * eased,
+      z: 0,
     });
-    if (now - lastSpark > 70 && t < 0.86) {
-      lastSpark = now;
-      burstSparks(4, 3.4 + (1 - t) * 3);
-    }
     if (t < 1) {
       rollFrame = requestAnimationFrame(step);
       return;
@@ -478,7 +373,6 @@ function onDeviceMotion(event) {
     const now = Date.now();
     if (delta >= SHAKE_DELTA && now - lastShakeAt >= SHAKE_COOLDOWN_MS) {
       lastShakeAt = now;
-      burstSparks(28, 8);
       rollDice();
     }
   }
@@ -524,14 +418,10 @@ function prepareMotion() {
 function layoutDie() {
   readDieMetrics();
   orientFaces();
-  computeSettleRotations();
+  if (!settleRotations.length) computeSettleRotations();
   setDieRotation(settled ? faceRotation(ROLL_CUISINES.indexOf(cuisine)) : dieRotation);
 }
 
-resizeCanvas();
 layoutDie();
 prepareMotion();
-window.addEventListener("resize", () => {
-  resizeCanvas();
-  layoutDie();
-});
+window.addEventListener("resize", layoutDie);
