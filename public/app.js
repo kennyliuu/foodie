@@ -17,8 +17,8 @@ const screens = [
 const IDLE_ROTATION = { x: -8, y: -8 };
 const RIG_ROTATION = { x: -24, y: -28 };
 const LIGHT = { x: -0.42, y: -0.74, z: 0.52 };
-let APOTHEM = 88.09;
-let HALF_HEIGHT = 110;
+let APOTHEM = 97.72;
+let HALF_HEIGHT = 71;
 const PERSPECTIVE = 900;
 
 let cuisine = "";

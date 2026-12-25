@@ -156,8 +156,8 @@ button {
 .die-shadow {
   position: absolute;
   left: 50%;
-  bottom: 48px;
-  width: 210px;
+  bottom: 92px;
+  width: 236px;
   height: 46px;
   transform: translateX(-50%);
   border-radius: 50%;
@@ -179,10 +179,10 @@ button {
 }
 
 .die {
-  --side: 128px;
-  --height: 220px;
-  --apothem: 88.09px;
-  --cap: 217.77px;
+  --side: 142px;
+  --height: 142px;
+  --apothem: 97.72px;
+  --cap: 241.58px;
   position: relative;
   width: 0;
   height: 0;
@@ -371,10 +371,10 @@ button {
   }
 
   .die {
-    --side: 116px;
-    --height: 200px;
-    --apothem: 79.83px;
-    --cap: 197.35px;
+    --side: 128px;
+    --height: 128px;
+    --apothem: 88.09px;
+    --cap: 217.77px;
   }
 }
 
