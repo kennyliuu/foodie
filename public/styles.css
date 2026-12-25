@@ -156,12 +156,12 @@ button {
 .die-shadow {
   position: absolute;
   left: 50%;
-  bottom: 92px;
-  width: 236px;
+  bottom: 70px;
+  width: 196px;
   height: 46px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 46%, transparent 74%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.34) 48%, transparent 76%);
   filter: blur(3px);
   pointer-events: none;
 }
@@ -174,35 +174,39 @@ button {
 
 .die-rig {
   transform-style: preserve-3d;
-  transform: rotateX(-24deg) rotateY(-28deg);
+  transform: rotateX(-18deg) rotateY(-24deg);
   pointer-events: none;
 }
 
 .die {
-  --side: 142px;
-  --height: 142px;
-  --apothem: 97.72px;
-  --cap: 241.58px;
+  --edge: 220px;
+  --tri-h: 190.53px;
   position: relative;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-8deg) rotateY(-8deg);
+  transform: rotateX(-18deg) rotateY(-22deg);
   pointer-events: none;
 }
 
 .die-face {
   position: absolute;
+  left: calc(var(--edge) / -2);
+  top: calc(var(--tri-h) * -2 / 3);
+  width: var(--edge);
+  height: var(--tri-h);
   display: grid;
   place-items: center;
   color: transparent;
   font-size: 1.2rem;
   font-weight: 800;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  transform-origin: 50% 66.6667%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, transparent 34%),
-    linear-gradient(180deg, #e8eef5 0%, #b7c2cf 38%, #7d8794 72%, #4d5662 100%);
+    linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, transparent 38%),
+    linear-gradient(200deg, #f3f6fa 0%, #c5ced8 36%, #8b95a2 70%, #596270 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     inset 0 -10px 18px rgba(20, 24, 32, 0.28);
@@ -247,7 +251,7 @@ button {
   left: 0;
   top: 0;
   color: #1a1f27;
-  font-size: 1.22rem;
+  font-size: 1.16rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -265,62 +269,14 @@ button {
     0 6px 12px rgba(70, 40, 4, 0.28);
 }
 
-.die-face.side {
-  left: calc(var(--side) / -2);
-  top: calc(var(--height) / -2);
-  width: var(--side);
-  height: var(--height);
-  border: 1.5px solid #6d7784;
-  border-radius: 3px;
-}
-
-.die-face.side[data-face="0"] { transform: rotateY(0deg) translateZ(var(--apothem)); }
-.die-face.side[data-face="1"] { transform: rotateY(72deg) translateZ(var(--apothem)); }
-.die-face.side[data-face="2"] { transform: rotateY(144deg) translateZ(var(--apothem)); }
-.die-face.side[data-face="3"] { transform: rotateY(216deg) translateZ(var(--apothem)); }
-.die-face.side[data-face="4"] { transform: rotateY(288deg) translateZ(var(--apothem)); }
-
-.die-face.cap {
-  left: calc(var(--cap) / -2);
-  top: calc(var(--cap) / -2);
-  width: var(--cap);
-  height: var(--cap);
-  clip-path: polygon(50% 0%, 97.6% 34.5%, 79.4% 90.5%, 20.6% 90.5%, 2.4% 34.5%);
-  border: 0;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, transparent 36%),
-    linear-gradient(200deg, #f2f5f8 0%, #c5ced8 34%, #8a94a2 68%, #596270 100%);
-  font-size: 1.5rem;
-}
-
-.die-face.cap span {
-  display: block;
-  padding: 0;
-}
-
-.die-face.top {
-  transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
-}
-
-.die-face.bottom {
-  transform: rotateX(-90deg) rotateZ(36deg) translateZ(calc(var(--height) / 2));
-}
-
 .die.is-settled .die-face.is-result {
   background:
-    linear-gradient(135deg, rgba(255, 244, 214, 0.7) 0%, transparent 36%),
-    linear-gradient(180deg, #f3d48a 0%, #d4a24a 42%, #a87428 78%, #7a5318 100%);
-  border-color: #f0c56d;
+    linear-gradient(145deg, rgba(255, 244, 214, 0.74) 0%, transparent 38%),
+    linear-gradient(200deg, #f6dc9a 0%, #d4a24a 40%, #b07c2c 72%, #7d5618 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 248, 220, 0.8),
     inset 0 -10px 18px rgba(90, 52, 8, 0.28),
     0 0 18px rgba(226, 177, 90, 0.28);
-}
-
-.die.is-settled .die-face.cap.is-result {
-  background:
-    linear-gradient(160deg, rgba(255, 244, 214, 0.74) 0%, transparent 36%),
-    linear-gradient(200deg, #f6dc9a 0%, #d4a24a 40%, #b07c2c 72%, #7d5618 100%);
 }
 
 .dice-actions {
@@ -371,10 +327,8 @@ button {
   }
 
   .die {
-    --side: 128px;
-    --height: 128px;
-    --apothem: 88.09px;
-    --cap: 217.77px;
+    --edge: 188px;
+    --tri-h: 162.81px;
   }
 }
 
