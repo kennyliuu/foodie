@@ -76,6 +76,9 @@ document.querySelector("#retry-search").addEventListener("click", () => {
   else locateAndSearch();
 });
 
+document.addEventListener("pointerdown", () => {
+  enableMotion();
+});
 dieStage.addEventListener("pointerdown", onPointerDown);
 dieStage.addEventListener("pointermove", onPointerMove);
 dieStage.addEventListener("pointerup", onPointerUp);
@@ -303,12 +306,21 @@ function updateLabels() {
     const center = toWorld(facePoint(id));
     const scale = PERSPECTIVE / (PERSPECTIVE - center.z);
     const rect = face.getBoundingClientRect();
+    const x = originX + center.x * scale;
+    const y = originY + center.y * scale;
+    const pageX = stage.left + x;
+    const pageY = stage.top + y;
     visible.push({
       index,
       facing: normal.z,
       roomy: rect.width >= 48 && rect.height >= 28,
-      x: originX + center.x * scale,
-      y: originY + center.y * scale,
+      onFace:
+        pageX >= rect.left - 2 &&
+        pageX <= rect.right + 2 &&
+        pageY >= rect.top - 2 &&
+        pageY <= rect.bottom + 2,
+      x,
+      y,
     });
   });
 
@@ -317,7 +329,7 @@ function updateLabels() {
   for (const item of visible) {
     const label = faceLabels[item.index];
     const crowded = placed.some((other) => Math.hypot(other.x - item.x, other.y - item.y) < 36);
-    const showLabel = item.facing > 0.18 && item.roomy && !crowded;
+    const showLabel = item.facing > 0.18 && item.roomy && item.onFace && !crowded;
     label.hidden = !showLabel;
     if (!showLabel) continue;
     label.style.left = `${item.x}px`;
