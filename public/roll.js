@@ -180,7 +180,9 @@ function updateLighting() {
   faceElements.forEach((face) => {
     const normal = toWorld(geometry.faces[Number(face.dataset.face)].normal);
     const diffuse = normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z;
-    face.style.setProperty("--lit", (0.62 + 0.38 * Math.max(0, diffuse)).toFixed(3));
+    const facing = Math.max(0, diffuse);
+    face.style.setProperty("--lit", (0.28 + 0.72 * facing).toFixed(3));
+    face.style.setProperty("--spec", (facing ** 3).toFixed(3));
   });
 }
 
@@ -219,9 +221,11 @@ function updateLabels() {
     const normal = toWorld(shape.normal);
     const center = toWorld(shape.center);
     const depth = PERSPECTIVE / (PERSPECTIVE - center.z);
+    const lit = normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z;
     visible.push({
       index,
       facing: normal.z,
+      lit,
       x: originX + center.x * depth,
       y: originY + center.y * depth,
     });
@@ -236,6 +240,11 @@ function updateLabels() {
     label.hidden = !showLabel;
     if (!showLabel) continue;
     label.style.transform = `translate(${item.x}px, ${item.y}px) translate(-50%, -50%)`;
+    label.style.color = label.classList.contains("is-result")
+      ? "#1c1408"
+      : item.lit > 0.42
+        ? "#1a1f27"
+        : "#f4f7fb";
     placed.push(item);
   }
 }
@@ -247,6 +256,7 @@ function markResultFace(face) {
   for (const label of faceLabels) {
     label.classList.toggle("is-result", Number(label.dataset.face) === face);
   }
+  updateLabels();
 }
 
 function finishRoll(face) {
