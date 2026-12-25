@@ -53,6 +53,57 @@ body {
     0 0 0 12px #4a2a16;
 }
 
+.title {
+  position: fixed;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  width: min(88vw, 380px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+}
+
+.title-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-height: 820px) {
+  .title {
+    top: calc(40px + env(safe-area-inset-top));
+    width: min(78vw, 300px);
+  }
+}
+
+@media (max-height: 820px) and (min-width: 700px) {
+  .title {
+    top: calc(46px + env(safe-area-inset-top));
+    width: min(40vw, 360px);
+  }
+}
+
+@media (max-height: 700px) {
+  .title {
+    top: calc(34px + env(safe-area-inset-top));
+    width: min(72vw, 268px);
+  }
+}
+
+.repo-mark {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 4;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
 .die-stage {
   position: relative;
   z-index: 2;
@@ -121,19 +172,19 @@ body {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, transparent 38%),
-    linear-gradient(200deg, #f3f6fa 0%, #c5ced8 36%, #8b95a2 70%, #596270 100%);
+    linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, transparent 30%),
+    linear-gradient(205deg, #ffffff 0%, #e4ebf2 18%, #9aa6b4 46%, #4a5360 74%, #171c24 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -8px 16px rgba(20, 24, 32, 0.28);
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -14px 22px rgba(4, 6, 10, 0.62);
 }
 
 .die-face::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: #0b0e13;
-  opacity: calc(1 - var(--lit, 0.85));
+  background: #030508;
+  opacity: calc(1 - var(--lit, 0.72));
   pointer-events: none;
 }
 
@@ -142,10 +193,10 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.72), transparent 42%),
-    linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.18) 50%, transparent 60%);
+    radial-gradient(circle at 26% 16%, rgba(255, 255, 255, 0.98), transparent 34%),
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.55) 49%, transparent 62%);
   pointer-events: none;
-  opacity: 0.55;
+  opacity: calc(0.12 + var(--spec, 0.2));
 }
 
 .die-labels {
@@ -158,7 +209,7 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  color: #1a1f27;
+  color: #f4f7fb;
   will-change: transform;
   font-size: 1.02rem;
   font-weight: 800;
@@ -167,8 +218,8 @@ body {
   letter-spacing: 0.02em;
   transform: translate(-50%, -50%);
   text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.55),
-    0 8px 16px rgba(0, 0, 0, 0.18);
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 6px 12px rgba(0, 0, 0, 0.35);
 }
 
 .die-label.is-result {
@@ -180,11 +231,11 @@ body {
 
 .die.is-settled .die-face.is-result {
   background:
-    linear-gradient(145deg, rgba(255, 244, 214, 0.74) 0%, transparent 38%),
-    linear-gradient(200deg, #f6dc9a 0%, #d4a24a 40%, #b07c2c 72%, #7d5618 100%);
+    linear-gradient(145deg, rgba(255, 248, 220, 0.95) 0%, transparent 30%),
+    linear-gradient(205deg, #fff1c2 0%, #f0c56a 24%, #c4892a 52%, #7a4e12 78%, #3d2608 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 248, 220, 0.8),
-    inset 0 -8px 16px rgba(90, 52, 8, 0.28),
+    inset 0 2px 0 rgba(255, 250, 230, 0.95),
+    inset 0 -14px 22px rgba(60, 32, 4, 0.55),
     0 0 18px rgba(226, 177, 90, 0.28);
 }
 
