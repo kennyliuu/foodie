@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>擲骰</title>
+    <link rel="stylesheet" href="/roll.css" />
+  </head>
+  <body>
+    <div class="table" aria-hidden="true">
+      <div class="rail"></div>
+      <div class="felt"></div>
+      <div class="inlay"></div>
+    </div>
+    <canvas id="sparks" aria-hidden="true"></canvas>
+    <div
+      class="die-stage"
+      id="die-stage"
+      tabindex="0"
+      role="button"
+      aria-label="金屬骰子"
+    >
+      <div class="die-shadow" aria-hidden="true"></div>
+      <div class="die-rig" id="die-rig">
+        <div class="die" id="die"></div>
+      </div>
+      <div class="die-labels" id="die-labels" aria-hidden="true"></div>
+    </div>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+    <script type="module" src="/roll.js"></script>
+  </body>
+</html>
