@@ -7,6 +7,7 @@ import { rankPlaces } from "./lib/rank.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const publicDir = join(root, "public");
+const libDir = join(root, "lib");
 const port = Number(process.env.PORT || 3000);
 const placesKey = process.env.GOOGLE_PLACES_API_KEY || "";
 
@@ -131,8 +132,10 @@ async function serveStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
   const requested = url.pathname === "/" ? "/index.html" : url.pathname;
   const safe = normalize(requested).replace(/^(\.\.[/\\])+/, "");
-  const filePath = join(publicDir, safe);
-  if (!filePath.startsWith(publicDir)) {
+  const fromLib = safe === "/lib/roll-die.js" || safe === "lib/roll-die.js";
+  const filePath = fromLib ? join(libDir, "roll-die.js") : join(publicDir, safe);
+  const allowedRoot = fromLib ? libDir : publicDir;
+  if (!filePath.startsWith(allowedRoot)) {
     send(res, 404, "Not found");
     return;
   }
